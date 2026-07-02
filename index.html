@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Anisha Yadav | Expert Physiotherapy Care</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container navbar-container">
+            <div class="logo">Dr. Anisha <span>Yadav</span></div>
+            <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+            <nav class="nav-links" id="nav-links">
+                <a href="#home">Home</a>
+                <a href="#services">Services</a>
+                <a href="#contact" class="btn-nav">Book Appointment</a>
+            </nav>
+        </div>
+    </header>
+
+    <section id="home" class="hero">
+        <div class="container hero-container">
+            <div class="hero-content">
+                <h1>Advanced <span>Physiotherapy</span> Care For Pain Relief & Recovery</h1>
+                <p>Expert treatment for back pain, neck pain, sports injuries, and mobility issues. Regain your strength and live pain-free with personalized recovery programs.</p>
+                <div class="hero-buttons">
+                    <a href="#services" class="btn btn-primary">Our Services</a>
+                    <a href="#contact" class="btn btn-secondary">Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="services" class="services">
+        <div class="container">
+            <h2 class="section-title">Our Specialized <span>Services</span></h2>
+            <div class="services-grid">
+                <div class="service-card">
+                    <h3>Sports Rehabilitation</h3>
+                    <p>Tailored workout routines and recovery strategies to get athletes safely back to peak performance.</p>
+                </div>
+                <div class="service-card">
+                    <h3>Pain Management</h3>
+                    <p>Targeted therapy for chronic back pain, neck strain, and joint discomfort using modern techniques.</p>
+                </div>
+                <div class="service-card">
+                    <h3>Posture & Mobility</h3>
+                    <p>Proactive physical therapy to correct alignment, improve flexibility, and prevent future injuries.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="contact">
+        <div class="container contact-container">
+            <div class="contact-info">
+                <h2>Get In Touch</h2>
+                <div class="info-block">
+                    <p><strong>Location:</strong> Viman Nagar, Pune, Maharashtra</p>
+                    <p><strong>Phone:</strong> +91 98900 66870</p>
+                    <p><strong>Email:</strong> info@dranishaphysio.com</p>
+                </div>
+            </div>
+            <div class="contact-form">
+                <h3>Book an Appointment</h3>
+                <form id="appointmentForm">
+                    <input type="text" id="patientName" placeholder="Your Full Name" required>
+                    <input type="email" id="patientEmail" placeholder="Your Email Address" required>
+                    <input type="tel" id="patientPhone" placeholder="Phone Number" required>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="date">Preferred Date</label>
+                            <input type="date" id="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="time">Preferred Time</label>
+                            <input type="time" id="time" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">Confirm & Book</button>
+                    <p id="formStatus" style="margin-top: 15px; text-align: center; font-weight: 600; display: none;"></p>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Dr. Anisha Yadav Physiotherapy. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // UPDATE LINES 104 & 105 WITH YOUR EXTRACTED CODES FROM SUPABASE
+        const SUPABASE_URL = "vhhzgfwmdisdqejphhvn";
+        const SUPABASE_ANON_KEY = "sb_publishable_Uz5ZkjQpBjNZc_Uy9SUMbQ_IuM7QdEr";
+        
+        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        const menuToggle = document.getElementById('menu-toggle');
+        const navLinks = document.getElementById('nav-links');
+
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            menuToggle.classList.toggle('is-active');
+        });
+
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+                menuToggle.classList.remove('is-active');
+            });
+        });
+
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('date').setAttribute('min', today);
+
+        document.getElementById('appointmentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const submitBtn = document.getElementById('submitBtn');
+            const statusText = document.getElementById('formStatus');
+            
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Processing Write Request...";
+
+            const payload = {
+                name: document.getElementById('patientName').value,
+                email: document.getElementById('patientEmail').value,
+                phone: document.getElementById('patientPhone').value,
+                booking_date: document.getElementById('date').value,
+                booking_time: document.getElementById('time').value
+            };
+
+            const { data, error } = await supabase.from('appointments').insert([payload]);
+
+            if (error) {
+                statusText.style.color = "#ef4444";
+                statusText.innerText = "Database connection error. Try again.";
+                statusText.style.display = "block";
+                submitBtn.disabled = false;
+                submitBtn.innerText = "Confirm & Book";
+            } else {
+                statusText.style.color = "#10b981";
+                statusText.innerText = "🎉 Booking successfully saved!";
+                statusText.style.display = "block";
+                document.getElementById('appointmentForm').reset();
+                submitBtn.innerText = "Done!";
+            }
+        });
+    </script>
+</body>
+</html>
